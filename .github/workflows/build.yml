@@ -1,0 +1,39 @@
+name: Build SHPITZ
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, name: Mac }   # builds for Apple Silicon and Intel; the Apple Silicon machines are often full
+          - { os: windows-latest, name: Windows }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSHPITZ_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Test the sound, the window and the finished plugin
+        run: |
+          PLUG="$(pwd)/$(find build/SHPITZ_artefacts -name SHPITZ.vst3 | head -1)"
+          TEST="$(find build/shpitztest_artefacts -type f \( -name shpitztest -o -name shpitztest.exe \) | head -1)"
+          if [ "$RUNNER_OS" = Windows ]; then PLUG="$(cygpath -w "$PLUG")"; fi
+          "$TEST" "$PLUG"
+      - name: Package
+        run: |
+          mkdir -p pack/SHPITZ && cp INSTALL.txt pack/SHPITZ/
+          cp -R "$(find build/SHPITZ_artefacts -name SHPITZ.vst3 | head -1)" pack/SHPITZ/
+          if [ "$RUNNER_OS" = macOS ]; then
+            cp -R "$(find build/SHPITZ_artefacts -name SHPITZ.component | head -1)" pack/SHPITZ/
+            lipo -archs pack/SHPITZ/SHPITZ.vst3/Contents/MacOS/SHPITZ
+            lipo -archs pack/SHPITZ/SHPITZ.component/Contents/MacOS/SHPITZ
+            codesign --force --deep -s - pack/SHPITZ/SHPITZ.vst3 pack/SHPITZ/SHPITZ.component
+            ditto -c -k --keepParent pack/SHPITZ SHPITZ-Mac.zip
+          else
+            7z a SHPITZ-Windows.zip ./pack/SHPITZ
+          fi
+      - uses: actions/upload-artifact@v6
+        with: { name: "SHPITZ-${{ matrix.name }}", path: "SHPITZ-*.zip", if-no-files-found: error }

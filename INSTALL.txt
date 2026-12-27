@@ -1,0 +1,24 @@
+SHPITZ - multiband transient shaper
+
+WINDOWS
+1. Copy SHPITZ.vst3 to  C:\Program Files\Common Files\VST3
+2. In Ableton: Options > Preferences > Plug-Ins, switch on "Use VST3 Plug-In System Folders", then Rescan.
+
+MAC
+1. Copy SHPITZ.vst3 to  /Library/Audio/Plug-Ins/VST3
+   (optional) copy SHPITZ.component to  /Library/Audio/Plug-Ins/Components
+2. The plugin isn't signed with a paid Apple account, so macOS blocks it at first. Open Terminal and run:
+   sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/SHPITZ.vst3
+   (and the same with /Library/Audio/Plug-Ins/Components/SHPITZ.component if you copied it)
+3. In Ableton: Settings > Plug-Ins, switch on "Use VST3 Plug-In System Folders", then Rescan.
+
+USING IT
+- Put it on an audio track, a drum rack or a bus. It adds no delay.
+- The big knobs change every band together. The knobs under Bands add to them for one band.
+- Attack turns the hit up or down. Pump dips the sound just after the hit. Sustain turns the tail up or down. Speed sets how short the hit is.
+- In the band graph, drag a white line to move a split and a square to change that band's Level. Click a band to put it on the knobs.
+- Delta plays only what the plugin adds or takes away.
+- Sidechain: open the sidechain section of the device in Ableton, pick the other track, then switch on Sidechain in the plugin.
+- Ctrl-click (Windows) or Cmd-click (Mac) a control to lock it. Patches and Reset leave locked controls alone.
+- Scroll over a knob, a button row, a graph or the patch name to change it. Scroll over the analyzer to see more or less time.
+- Scroll on the band graph changes Level, Shift + scroll changes Attack. Shift + scroll changes Speed on the shape graph.
