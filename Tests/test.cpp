@@ -11,7 +11,8 @@ static bool close (double a, double b, double by) { return std::abs (a - b) <= b
 
 struct Rig
 {
-    ShpitzProcessor p; double sr; int bs; Buf l, r;
+    // on the heap: Windows gives a program only 1 MB of stack
+    std::unique_ptr<ShpitzProcessor> own = std::make_unique<ShpitzProcessor>(); ShpitzProcessor& p = *own; double sr; int bs; Buf l, r;
     Rig (double rate = 48000, int block = 256, bool prepare = true) : sr (rate), bs (block) { p.setRateAndBufferSizeDetails (sr, bs); if (prepare) p.prepareToPlay (sr, bs); }
     Rig& set (const String& id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); return *this; }
     float get (const String& id) { return p.apvts.getRawParameterValue (id)->load(); }
