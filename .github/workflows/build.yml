@@ -6,7 +6,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15-intel, name: Mac }   # builds for Apple Silicon and Intel; the Apple Silicon machines are often full
+          # The same Mac download twice, for Apple Silicon and Intel: whichever kind of machine is free first will do
+          - { os: macos-15-intel, name: Mac }
+          - { os: macos-15, name: Mac-2 }
           - { os: windows-latest, name: Windows }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
